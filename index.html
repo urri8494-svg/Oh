@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON ARCADE — Ігровий портал</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --border: #1f2937;
+      --neon-cyan: #00f5d4;
+      --neon-pink: #f72585;
+      --neon-purple: #7209b7;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* --- Екран реєстрації --- */
+    #authScreen.active {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      background: radial-gradient(circle at top, #16213e 0%, var(--bg) 70%);
+    }
+
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 30px rgba(0, 245, 212, 0.12);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .logo-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .auth-card h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 245, 212, 0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 18px;
+      background: linear-gradient(90deg, var(--neon-cyan), #00bbf9);
+      color: #050811;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .error-msg {
+      color: var(--neon-pink);
+      font-size: 13px;
+      margin-top: 12px;
+      text-align: center;
+      display: none;
+    }
+
+    /* --- Верхня панель --- */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 24px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .brand span {
+      color: var(--neon-cyan);
+    }
+
+    .user-panel {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .score-pill {
+      background: #0b1120;
+      border: 1px solid var(--neon-cyan);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      color: var(--neon-cyan);
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--neon-pink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--neon-pink);
+      color: var(--neon-pink);
+    }
+
+    /* --- Ігрова зона --- */
+    .container {
+      max-width: 520px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .game-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .tab-btn.active {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      background: rgba(0, 245, 212, 0.08);
+    }
+
+    .game-stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .current-score {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--neon-pink);
+    }
+
+    canvas {
+      background: #050811;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .controls-bar {
+      margin-top: 16px;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* --- Memory Matrix --- */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .mem-card {
+      aspect-ratio: 1;
+      background: #0b1120;
+      border: 1px solid var(--neon-purple);
+      border-radius: 10px;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mem-card.flipped {
+      background: rgba(0, 245, 212, 0.15);
+      border-color: var(--neon-cyan);
+    }
+
+    /* --- Мобільний D-Pad --- */
+    .mobile-controls {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dpad-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .dpad {
+      width: 48px;
+      height: 48px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--neon-cyan);
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .dpad:active {
+      background: rgba(0, 245, 212, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ЕКРАН РЕЄСТРАЦІЇ -->
+  <div id="authScreen" class="screen active">
+    <div class="auth-card">
+      <div class="logo-badge">NEON ARCADE</div>
+      <h1>Вхід у систему</h1>
+      <p class="subtitle">Зареєструйтеся, щоб відкрити доступ до ігор та зберігати рекорди</p>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="playerName">Ім'я та прізвище гравця</label>
+          <input type="text" id="playerName" placeholder="Павел Лисенко" required>
+        </div>
+
+        <div class="form-group">
+          <label for="playerEmail">Електронна пошта</label>
+          <input type="email" id="playerEmail" placeholder="pavel.lysenko@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="playerPass">Пароль</label>
+          <input type="password" id="playerPass" placeholder="Мінімум 4 символи" minlength="4" required>
+        </div>
+
+        <button type="submit" class="btn-primary">Увійти в гру</button>
+        <div id="authError" class="error-msg">Введіть ім'я та прізвище (два слова через пробіл).</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ОСНОВНИЙ ІГРОВИЙ ПОРТАЛ -->
+  <div id="arcadeScreen" class="screen">
+    <header class="topbar">
+      <div class="brand">NEON <span>ARCADE</span></div>
+      <div class="user-panel">
+        <div class="score-pill">Очки: <strong id="totalScore">0</strong></div>
+        <div class="user-badge">
+          <span class="avatar" id="userAvatar">ПЛ</span>
+          <span id="userNameDisplay">Гравець</span>
+        </div>
+        <button id="logoutBtn" class="btn-logout" title="Вийти">Вийти</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Вибір гри -->
+      <nav class="game-tabs">
+        <button class="tab-btn active" data-game="snake">Cyber Snake</button>
+        <button class="tab-btn" data-game="breakout">Neon Breakout</button>
+        <button class="tab-btn" data-game="memory">Memory Matrix</button>
+      </nav>
+
+      <!-- Зона гри -->
+      <section class="game-stage">
+        <div class="game-header">
+          <h2 id="currentGameTitle">Cyber Snake</h2>
+          <div class="current-score">Рахунок: <span id="gameScore">0</span></div>
+        </div>
+
+        <!-- Полотно для Snake та Breakout -->
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+        <!-- Сітка для Memory Matrix -->
+        <div id="memoryBoard" class="memory-grid hidden"></div>
+
+        <div class="controls-bar">
+          <button id="startBtn" class="btn-primary">Старт / Рестарт</button>
+          <p id="gameHint" class="hint">Керування: стрілки на клавіатурі або кнопки нижче</p>
+        </div>
+
+        <!-- Мобільні кнопки керування -->
+        <div class="mobile-controls" id="mobileControls">
+          <button class="dpad" data-dir="UP">▲</button>
+          <div class="dpad-row">
+            <button class="dpad" data-dir="LEFT">◄</button>
+            <button class="dpad" data-dir="DOWN">▼</button>
+            <button class="dpad" data-dir="RIGHT">►</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // --- АВТОРИЗАЦІЯ ТА ПРОФІЛЬ ---
+    const authScreen = document.getElementById('authScreen');
+    const arcadeScreen = document.getElementById('arcadeScreen');
+    const registerForm = document.getElementById('registerForm');
+    const authError = document.getElementById('authError');
+
+    let currentUser = JSON.parse(localStorage.getItem('neonArcadeUser'));
+
+    function initApp() {
+      if (currentUser) {
+        showArcade(currentUser);
+      } else {
+        authScreen.classList.add('active');
+        arcadeScreen.classList.remove('active');
+      }
+    }
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById('playerName').value.trim();
+      const email = document.getElementById('playerEmail').value.trim();
+
+      if (fullName.split(/\s+/).length < 2) {
+        authError.style.display = 'block';
+        return;
+      }
+
+      authError.style.display = 'none';
+      currentUser = {
+        fullName,
+        email,
+        totalScore: 0
+      };
+
+      localStorage.setItem('neonArcadeUser', JSON.stringify(currentUser));
+      showArcade(currentUser);
+    });
+
+    function showArcade(user) {
+      authScreen.classList.remove('active');
+      arcadeScreen.classList.add('active');
+
+      document.getElementById('userNameDisplay').textContent = user.fullName;
+      document.getElementById('totalScore').textContent = user.totalScore || 0;
+
+      const parts = user.fullName.split(/\s+/);
+      const initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+      document.getElementById('userAvatar').textContent = initials;
+
+      switchGame('snake');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      stopCurrentGame();
+      localStorage.removeItem('neonArcadeUser');
+      currentUser = null;
+      registerForm.reset();
+      initApp();
+    });
+
+    function addGlobalScore(points) {
+      if (!currentUser) return;
+      currentUser.totalScore = (currentUser.totalScore || 0) + points;
+      localStorage.setItem('neonArcadeUser', JSON.stringify(currentUser));
+      document.getElementById('totalScore').textContent = currentUser.totalScore;
+    }
+
+    // --- УПРАВЛІННЯ ІГРАМИ ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const memoryBoard = document.getElementById('memoryBoard');
+    const gameScoreEl = document.getElementById('gameScore');
+    const gameTitleEl = document.getElementById('currentGameTitle');
+    const gameHintEl = document.getElementById('gameHint');
+    const mobileControls = document.getElementById('mobileControls');
+
+    let activeGame = 'snake';
+    let gameInterval = null;
+    let animFrame = null;
+    let currentScore = 0;
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        switchGame(btn.dataset.game);
+      });
+    });
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      startGame(activeGame);
+    });
+
+    function stopCurrentGame() {
+      clearInterval(gameInterval);
+      cancelAnimationFrame(animFrame);
+    }
+
+    function switchGame(game) {
+      stopCurrentGame();
+      activeGame = game;
+      currentScore = 0;
+      gameScoreEl.textContent = '0';
+
+      if (game === 'memory') {
+        canvas.classList.add('hidden');
+        mobileControls.classList.add('hidden');
+        memoryBoard.classList.remove('hidden');
+        gameTitleEl.textContent = 'Memory Matrix';
+        gameHintEl.textContent = 'Знайдіть усі однакові неонові пари';
+      } else {
+        memoryBoard.classList.add('hidden');
+        canvas.classList.remove('hidden');
+        mobileControls.classList.remove('hidden');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (game === 'snake') {
+          gameTitleEl.textContent = 'Cyber Snake';
+          gameHintEl.textContent = 'Керування: стрілки або кнопки нижче';
+        } else {
+          gameTitleEl.textContent = 'Neon Breakout';
+          gameHintEl.textContent = 'Рухайте платформу вліво/вправо, щоб відбити мʼяч';
+        }
+      }
+      startGame(game);
+    }
+
+    function startGame(game) {
+      stopCurrentGame();
+      currentScore = 0;
+      gameScoreEl.textContent = '0';
+
+      if (game === 'snake') startSnake();
+      if (game === 'breakout') startBreakout();
+      if (game === 'memory') startMemory();
+    }
+
+    // --- 1. CYBER SNAKE ---
+    let snakeDir = { x: 1, y: 0 };
+
+    function startSnake() {
+      const grid = 20;
+      let snake = [{ x: 10, y: 10 }];
+      snakeDir = { x: 1, y: 0 };
+      let food = { x: 15, y: 10 };
+
+      gameInterval = setInterval(() => {
+        const head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
+
+        if (
+          head.x < 0 || head.x >= grid ||
+          head.y < 0 || head.y >= grid ||
+          snake.some(seg => seg.x === head.x && seg.y === head.y)
+        ) {
+          stopCurrentGame();
+          ctx.fillStyle = 'rgba(0,0,0,0.7)';
+          ctx.fillRect(0, 0, 400, 400);
+          ctx.fillStyle = '#f72585';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('ГРА ЗАКІНЧЕНА', 200, 200);
+          return;
+        }
+
+        snake.unshift(head);
+
+        if (head.x === food.x && head.y === food.y) {
+          currentScore += 10;
+          gameScoreEl.textContent = currentScore;
+          addGlobalScore(10);
+          food = {
+            x: Math.floor(Math.random() * grid),
+            y: Math.floor(Math.random() * grid)
+          };
+        } else {
+          snake.pop();
+        }
+
+        ctx.fillStyle = '#050811';
+        ctx.fillRect(0, 0, 400, 400);
+
+        ctx.fillStyle = '#f72585';
+        ctx.fillRect(food.x * 20 + 2, food.y * 20 + 2, 16, 16);
+
+        snake.forEach((seg, idx) => {
+          ctx.fillStyle = idx === 0 ? '#00f5d4' : '#00bbf9';
+          ctx.fillRect(seg.x * 20 + 1, seg.y * 20 + 1, 18, 18);
+        });
+      }, 120);
+    }
+
+    // --- 2. NEON BREAKOUT ---
+    let paddleX = 160;
+    let moveLeft = false;
+    let moveRight = false;
+
+    function startBreakout() {
+      paddleX = 160;
+      let ballX = 200, ballY = 300, dx = 3, dy = -3;
+      const bricks = [];
+
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 6; c++) {
+          bricks.push({ x: c * 62 + 16, y: r * 24 + 30, alive: true });
+        }
+      }
+
+      function loop() {
+        ctx.fillStyle = '#050811';
+        ctx.fillRect(0, 0, 400, 400);
+
+        if (moveLeft && paddleX > 0) paddleX -= 6;
+        if (moveRight && paddleX < 320) paddleX += 6;
+
+        ctx.fillStyle = '#00f5d4';
+        ctx.fillRect(paddleX, 375, 80, 12);
+
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#f72585';
+        ctx.fill();
+
+        bricks.forEach(b => {
+          if (!b.alive) return;
+          ctx.fillStyle = '#7209b7';
+          ctx.fillRect(b.x, b.y, 54, 16);
+
+          if (ballX > b.x && ballX < b.x + 54 && ballY > b.y && ballY < b.y + 16) {
+            dy = -dy;
+            b.alive = false;
+            currentScore += 15;
+            gameScoreEl.textContent = currentScore;
+            addGlobalScore(15);
+          }
+        });
+
+        if (ballX + dx > 393 || ballX + dx < 7) dx = -dx;
+        if (ballY + dy < 7) dy = -dy;
+        else if (ballY + dy > 368) {
+          if (ballX > paddleX && ballX < paddleX + 80) {
+            dy = -dy;
+          } else if (ballY > 400) {
+            ctx.fillStyle = '#f72585';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('МʼЯЧ ВТРАЧЕНО', 200, 220);
+            return;
+          }
+        }
+
+        ballX += dx;
+        ballY += dy;
+        animFrame = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    // --- 3. MEMORY MATRIX ---
+    function startMemory() {
+      const icons = ['⚡', '💎', '🚀', '👾', '🔥', '🎯', '🛸', '🔮'];
+      const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      memoryBoard.innerHTML = '';
+
+      let flipped = [];
+      let lock = false;
+
+      deck.forEach(symbol => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.textContent = '?';
+
+        card.addEventListener('click', () => {
+          if (lock || card.classList.contains('flipped')) return;
+          card.classList.add('flipped');
+          card.textContent = symbol;
+          flipped.push({ card, symbol });
+
+          if (flipped.length === 2) {
+            lock = true;
+            if (flipped[0].symbol === flipped[1].symbol) {
+              currentScore += 25;
+              gameScoreEl.textContent = currentScore;
+              addGlobalScore(25);
+              flipped = [];
+              lock = false;
+            } else {
+              setTimeout(() => {
+                flipped.forEach(item => {
+                  item.card.classList.remove('flipped');
+                  item.card.textContent = '?';
+                });
+                flipped = [];
+                lock = false;
+              }, 700);
+            }
+          }
+        });
+
+        memoryBoard.appendChild(card);
+      });
+    }
+
+    // --- КЕРУВАННЯ ---
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' && snakeDir.y === 0) snakeDir = { x: 0, y: -1 };
+      if (e.key === 'ArrowDown' && snakeDir.y === 0) snakeDir = { x: 0, y: 1 };
+      if (e.key === 'ArrowLeft') {
+        if (snakeDir.x === 0) snakeDir = { x: -1, y: 0 };
+        moveLeft = true;
+      }
+      if (e.key === 'ArrowRight') {
+        if (snakeDir.x === 0) snakeDir = { x: 1, y: 0 };
+        moveRight = true;
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft') moveLeft = false;
+      if (e.key === 'ArrowRight') moveRight = false;
+    });
+
+    document.querySelectorAll('.dpad').forEach(btn => {
+      const dir = btn.dataset.dir;
+      btn.addEventListener('pointerdown', () => {
+        if (dir === 'UP' && snakeDir.y === 0) snakeDir = { x: 0, y: -1 };
+        if (dir === 'DOWN' && snakeDir.y === 0) snakeDir = { x: 0, y: 1 };
+        if (dir === 'LEFT') {
+          if (snakeDir.x === 0) snakeDir = { x: -1, y: 0 };
+          moveLeft = true;
+        }
+        if (dir === 'RIGHT') {
+          if (snakeDir.x === 0) snakeDir = { x: 1, y: 0 };
+          moveRight = true;
+        }
+      });
+      btn.addEventListener('pointerup', () => {
+        moveLeft = false;
+        moveRight = false;
+      });
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
